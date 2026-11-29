@@ -1,0 +1,129 @@
+/* ==========================================
+   Admin Panel Styles
+   Extracted from admin.html <style> block
+   ========================================== */
+
+.admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+    background: var(--dominos-blue);
+    color: white;
+    padding: 2rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.admin-main {
+    margin-left: 260px;
+    padding: 3rem;
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+.manage-link {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.manage-link:hover,
+.manage-link.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.stat-banner {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.stat-item {
+    padding: 2rem;
+    background: white;
+    border-bottom: 4px solid var(--dominos-red);
+}
+
+table {
+    width: 100%;
+    background: white;
+    border-collapse: collapse;
+    box-shadow: var(--shadow-sm);
+}
+
+th {
+    background: #f1f5f9;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    padding: 1rem;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+td {
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.modal-body {
+    background: white;
+    width: 100%;
+    max-width: 500px;
+    padding: 2.5rem;
+    border-radius: 8px;
+}
+
+/* Admin Timer Styles */
+.admin-timer-badge {
+    background: #eef2ff;
+    color: #4f46e5;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    font-weight: 800;
+    font-family: monospace;
+    font-size: 1rem;
+    display: inline-block;
+    border: 1px solid #c7d2fe;
+    min-width: 80px;
+    text-align: center;
+}
+
+.admin-timer-badge.urgent {
+    background: #fff1f2;
+    color: #ef4444;
+    border-color: #fecaca;
+}
+
+.admin-timer-badge.overdue {
+    background: #ef4444;
+    color: white;
+    border-color: #b91c1c;
+    animation: timerPulse 1s ease-in-out infinite;
+}
+
+@keyframes timerPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); opacity: 0.9; }
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login - Digicafe</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="container nav-container">
+            <a href="index.html" style="text-decoration: none;"><div class="logo">DIGI<span>CAFE</span></div></a>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn-outline" style="padding: 0.5rem 1.5rem;" onclick="window.location.href='login.html'">Customer Login</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="container" style="padding: 4rem 0;">
+            <div style="max-width: 450px; margin: 0 auto;">
+                <div class="card" style="padding: 2.5rem; background: #fdfdfd;">
+                    <h2 style="margin-bottom: 0.5rem;">Management</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Staff and Administrator access only.</p>
+
+                    <form id="admin-login-form">
+                        <label style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">ADMIN ID</label>
+                        <input type="text" id="admin-username" required>
+                        <label style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">ACCESS KEY</label>
+                        <input type="password" id="admin-password" required>
+                        <button type="submit" class="btn-primary" style="width: 100%;">Admin Login</button>
+                    </form>
+
+                    <div style="margin-top: 1.5rem; text-align: center;">
+                        <a href="login.html" style="font-size: 0.8rem; color: var(--text-muted); text-decoration: underline;">Back to Customer Login</a>
+                    </div>
+                </div>
+
+                <div id="status-message" style="margin-top: 2rem; text-align: center; font-weight: 700; min-height: 1.5rem;"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        window.onload = () => {
+            window.location.href = 'index.html?tab=admin';
+        };
+    </script>
+</body>
+
+</html>

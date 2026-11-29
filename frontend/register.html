@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Digicafe</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="container nav-container">
+            <a href="index.html" style="text-decoration: none;"><div class="logo">DIGI<span>CAFE</span></div></a>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn-outline" style="padding: 0.5rem 1.5rem;" onclick="window.location.href='index.html?tab=customer'">Sign In</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="container" style="padding: 4rem 0;">
+            <div style="max-width: 450px; margin: 0 auto;">
+                <div class="card" style="padding: 2.5rem;">
+                    <h2 style="margin-bottom: 0.5rem;">Create Account</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Register to start ordering your favorite food.</p>
+
+                    <form id="customer-register-form">
+                        <label style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">FULL NAME</label>
+                        <input type="text" id="reg-fullname" required>
+                        <div id="fullname-rules" style="margin: -0.5rem 0 1rem; padding: 0.75rem 1rem; background: #fff8f8; border-radius: 6px; border: 1px solid #ffcccc; font-size: 0.78rem; display: none;">
+                            <div style="font-weight: 700; margin-bottom: 0.4rem; color: var(--dominos-red); font-size: 0.8rem;">Invalid Full Name:</div>
+                            <div id="fullname-rule-text" style="color: var(--dominos-red);">Full name must only contain letters and spaces.</div>
+                        </div>
+
+                        <label style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">USERNAME</label>
+                        <input type="text" id="reg-username" required>
+                        <div id="username-rules" style="margin: -0.5rem 0 1rem; padding: 0.75rem 1rem; background: #fff8f8; border-radius: 6px; border: 1px solid #ffcccc; font-size: 0.78rem; display: none;">
+                            <div style="font-weight: 700; margin-bottom: 0.4rem; color: var(--dominos-red); font-size: 0.8rem;">Invalid Username:</div>
+                            <div id="username-rule-text" style="color: var(--dominos-red);">Username must only contain letters (no numbers or special characters).</div>
+                        </div>
+
+                        <label style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">EMAIL ADDRESS</label>
+                        <input type="email" id="reg-email" placeholder="customer@gmail.com" required>
+                        <div id="email-rules" style="margin: -0.5rem 0 1rem; padding: 0.75rem 1rem; background: #fff8f8; border-radius: 6px; border: 1px solid #ffcccc; font-size: 0.78rem; display: none;">
+                            <div style="font-weight: 700; margin-bottom: 0.4rem; color: var(--dominos-red); font-size: 0.8rem;">Invalid Email Address:</div>
+                            <div id="email-rule-text" style="color: var(--dominos-red);">Only @gmail.com addresses are allowed for registration.</div>
+                        </div>
+
+                        <label style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">MOBILE NUMBER</label>
+                        <input type="tel" id="reg-mobile" placeholder="10-digit Indian number" required>
+                        <div id="mobile-rules" style="margin: -0.5rem 0 1rem; padding: 0.75rem 1rem; background: #fff8f8; border-radius: 6px; border: 1px solid #ffcccc; font-size: 0.78rem; display: none;">
+                            <div style="font-weight: 700; margin-bottom: 0.4rem; color: var(--dominos-red); font-size: 0.8rem;">Invalid Mobile Number:</div>
+                            <div id="mobile-rule-text" style="color: var(--dominos-red);">Must be a 10-digit Indian number starting with 6-9.</div>
+                        </div>
+
+                        <label style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">PASSWORD</label>
+                        <input type="password" id="reg-password" required>
+                        <div id="password-rules" style="margin: -0.5rem 0 1rem; padding: 0.75rem 1rem; background: #f8f9fa; border-radius: 6px; border: 1px solid #e0e0e0; font-size: 0.78rem; display: none;">
+                            <div style="font-weight: 700; margin-bottom: 0.4rem; color: var(--text-main); font-size: 0.8rem;">Password must contain:</div>
+                            <div id="rule-length" class="pwd-rule" style="color: #999; margin-bottom: 0.2rem;"><span class="rule-icon">○</span> At least 8 characters</div>
+                            <div id="rule-letter" class="pwd-rule" style="color: #999; margin-bottom: 0.2rem;"><span class="rule-icon">○</span> At least one letter (a-z, A-Z)</div>
+                            <div id="rule-number" class="pwd-rule" style="color: #999; margin-bottom: 0.2rem;"><span class="rule-icon">○</span> At least one number (0-9)</div>
+                            <div id="rule-special" class="pwd-rule" style="color: #999;"><span class="rule-icon">○</span> At least one special character (!@#$%^&* etc.)</div>
+                        </div>
+
+                        <button type="submit" class="btn-secondary" style="width: 100%;">Create Account</button>
+                    </form>
+
+                    <div style="margin-top: 2rem; text-align: center; font-size: 0.9rem;">
+                        <span>Already have an account?</span>
+                        <a href="index.html?tab=customer" style="color: var(--dominos-blue); font-weight: 700;">Sign In</a>
+                    </div>
+                </div>
+
+                <div id="status-message" style="margin-top: 2rem; text-align: center; font-weight: 700; min-height: 1.5rem;"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="assets/js/api.js"></script>
+    <script>
+        const statusMsg = document.getElementById('status-message');
+
+        function showStatus(text, isError = false) {
+            statusMsg.textContent = text;
+            statusMsg.style.color = isError ? 'var(--dominos-red)' : 'var(--success)';
+            setTimeout(() => { if (!statusMsg.dataset.sticky) statusMsg.textContent = ''; }, 3000);
+        }
+
+        // --- Password validation logic ---
+        const regPasswordInput = document.getElementById('reg-password');
+        const passwordRulesBox = document.getElementById('password-rules');
+
+        function validatePassword(password) {
+            const rules = {
+                length: password.length >= 8,
+                letter: /[A-Za-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/.test(password)
+            };
+            return rules;
+        }
+
+        function updateRuleUI(ruleId, passed) {
+            const el = document.getElementById(ruleId);
+            if (passed) {
+                el.style.color = 'var(--success)';
+                el.querySelector('.rule-icon').textContent = '✓';
+            } else {
+                el.style.color = 'var(--dominos-red)';
+                el.querySelector('.rule-icon').textContent = '✗';
+            }
+        }
+
+        regPasswordInput.addEventListener('focus', () => {
+            passwordRulesBox.style.display = 'block';
+        });
+
+        regPasswordInput.addEventListener('input', () => {
+            const pwd = regPasswordInput.value;
+            const rules = validatePassword(pwd);
+            updateRuleUI('rule-length', rules.length);
+            updateRuleUI('rule-letter', rules.letter);
+            updateRuleUI('rule-number', rules.number);
+            updateRuleUI('rule-special', rules.special);
+        });
+
+        const regEmailInput = document.getElementById('reg-email');
+        const emailRulesBox = document.getElementById('email-rules');
+
+        regEmailInput.addEventListener('input', () => {
+            const val = regEmailInput.value;
+            if (val && !val.toLowerCase().endsWith('@gmail.com')) {
+                emailRulesBox.style.display = 'block';
+            } else {
+                emailRulesBox.style.display = 'none';
+            }
+        });
+
+        const regMobileInput = document.getElementById('reg-mobile');
+        const mobileRulesBox = document.getElementById('mobile-rules');
+
+        regMobileInput.addEventListener('input', () => {
+            const val = regMobileInput.value;
+            if (val && !/^[6-9]\d{9}$/.test(val)) {
+                mobileRulesBox.style.display = 'block';
+            } else {
+                mobileRulesBox.style.display = 'none';
+            }
+        });
+
+        const regUsernameInput = document.getElementById('reg-username');
+        const usernameRulesBox = document.getElementById('username-rules');
+
+        regUsernameInput.addEventListener('input', () => {
+            const val = regUsernameInput.value;
+            if (val && !/^[A-Za-z]+$/.test(val)) {
+                usernameRulesBox.style.display = 'block';
+            } else {
+                usernameRulesBox.style.display = 'none';
+            }
+        });
+
+        const regFullnameInput = document.getElementById('reg-fullname');
+        const fullnameRulesBox = document.getElementById('fullname-rules');
+
+        regFullnameInput.addEventListener('input', () => {
+            const val = regFullnameInput.value;
+            if (val && !/^[A-Za-z ]+$/.test(val)) {
+                fullnameRulesBox.style.display = 'block';
+            } else {
+                fullnameRulesBox.style.display = 'none';
+            }
+        });
+
+        document.getElementById('customer-register-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const fullname = document.getElementById('reg-fullname').value;
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const mobile = document.getElementById('reg-mobile').value;
+            const password = document.getElementById('reg-password').value;
+
+            // Client-side password validation
+            const rules = validatePassword(password);
+            if (!rules.length || !rules.letter || !rules.number || !rules.special) {
+                showStatus('Password does not meet the requirements. Please check the rules below the password field.', true);
+                passwordRulesBox.style.display = 'block';
+                updateRuleUI('rule-length', rules.length);
+                updateRuleUI('rule-letter', rules.letter);
+                updateRuleUI('rule-number', rules.number);
+                updateRuleUI('rule-special', rules.special);
+                return;
+            }
+
+            // Client-side Gmail validation
+            if (!email.toLowerCase().endsWith('@gmail.com')) {
+                showStatus('Only @gmail.com email addresses are allowed.', true);
+                document.getElementById('email-rules').style.display = 'block';
+                return;
+            }
+
+            // Client-side mobile validation
+            if (!/^[6-9]\d{9}$/.test(mobile)) {
+                showStatus('Please enter a valid 10-digit Indian mobile number starting with 6-9.', true);
+                document.getElementById('mobile-rules').style.display = 'block';
+                return;
+            }
+
+            // Client-side username validation
+            if (!/^[A-Za-z]+$/.test(username)) {
+                showStatus('Username must only contain letters (no numbers or special characters).', true);
+                document.getElementById('username-rules').style.display = 'block';
+                return;
+            }
+
+            // Client-side full name validation
+            if (!/^[A-Za-z ]+$/.test(fullname)) {
+                showStatus('Full name must only contain letters and spaces.', true);
+                document.getElementById('fullname-rules').style.display = 'block';
+                return;
+            }
+
+            try {
+                const result = await AuthService.register(username, fullname, password, email, mobile);
+                showStatus('Registration Successful. Redirecting to Sign In...');
+                setTimeout(() => window.location.href = 'index.html?tab=customer', 2000);
+            } catch (err) {
+                showStatus(err.message, true);
+            }
+        };
+
+        window.onload = () => {
+            const user = AuthService.getUser();
+            if (user) {
+                window.location.href = user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+            }
+        };
+    </script>
+</body>
+
+</html>

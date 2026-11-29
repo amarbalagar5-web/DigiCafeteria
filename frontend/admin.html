@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Digicafe</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="admin-sidebar">
+        <div class="logo" style="color: white; margin-bottom: 3rem; font-size: 1.8rem;">DIGI<span>CAFE</span></div>
+        <nav>
+            <a href="#" class="manage-link active" onclick="event.preventDefault(); showPane('orders', this)">Live
+                Orders</a>
+            <a href="#" class="manage-link" onclick="event.preventDefault(); showPane('menu', this)">Menu Library</a>
+            <a href="#" class="manage-link" onclick="event.preventDefault(); showPane('reports', this)">Financials</a>
+            <a href="#" class="manage-link" onclick="event.preventDefault(); showPane('feedback', this)">Feedback</a>
+        </nav>
+        <div style="position: absolute; bottom: 2rem; left: 2rem; right: 2rem;">
+            <button class="btn-outline" style="width: 100%; border-color: white; color: white;" id="logout-btn">Sign
+                Out</button>
+        </div>
+    </div>
+
+    <main class="admin-main">
+        <!-- Live Orders -->
+        <div id="orders-pane" class="pane">
+            <h2 style="margin-bottom: 2rem;">Operation Pulse</h2>
+            <div class="stat-banner">
+                <div class="card stat-item">
+                    <div style="font-weight: 700; color: var(--text-muted); font-size: 0.8rem;">ACTIVE RUNS</div>
+                    <h1 id="stat-active" style="margin-top: 0.5rem; font-size: 2.5rem;">0</h1>
+                </div>
+                <div class="card stat-item">
+                    <div style="font-weight: 700; color: var(--text-muted); font-size: 0.8rem;">TOTAL TICKETS</div>
+                    <h1 id="stat-total" style="margin-top: 0.5rem; font-size: 2.5rem;">0</h1>
+                </div>
+                <div class="card stat-item">
+                    <div style="font-weight: 700; color: var(--text-muted); font-size: 0.8rem;">PERIOD REVENUE</div>
+                    <h1 id="stat-revenue" style="margin-top: 0.5rem; font-size: 2.5rem;">₹0.00</h1>
+                </div>
+            </div>
+
+            <div class="card" style="padding: 1.5rem; border: none;">
+                <h3 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Live Tickets</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ORDER ID</th>
+                            <th>CUSTOMER</th>
+                            <th>DETAILS</th>
+                            <th>PAYMENT</th>
+                            <th>PICKUP TIMER</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Menu Library -->
+        <div id="menu-pane" class="pane" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2>Menu Library</h2>
+                <button class="btn-secondary" onclick="openMenuModal()">New Item</button>
+            </div>
+
+            <div class="card" style="border: none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IDENTIFIER</th>
+                            <th>LABEL</th>
+                            <th>TAG</th>
+                            <th>TICKET PRICE</th>
+                            <th>LOAD COST</th>
+                            <th>STATE</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="menu-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Financials -->
+        <div id="reports-pane" class="pane" style="display: none;">
+            <h2 style="margin-bottom: 2rem;">Financial Intelligence</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem;">
+                <div class="card" style="padding: 2.5rem; text-align: center;">
+                    <h3 style="margin-bottom: 2rem;">Daily Harvest</h3>
+                    <div id="report-content" style="font-size: 1.5rem;">Loading...</div>
+                    <button class="btn-outline" style="margin-top: 2rem;" onclick="loadDailyReport()">Refresh
+                        Sync</button>
+                </div>
+                <div class="card" style="padding: 2.5rem; text-align: center;">
+                    <h3 style="margin-bottom: 2rem;">Weekly Harvest</h3>
+                    <div id="weekly-report-content" style="font-size: 1.5rem;">Loading...</div>
+                    <button class="btn-outline" style="margin-top: 2rem;" onclick="loadWeeklyReport()">Refresh
+                        Sync</button>
+                </div>
+                <div class="card" style="padding: 2.5rem; text-align: center;">
+                    <h3 style="margin-bottom: 2rem;">Monthly Yield</h3>
+                    <div id="monthly-report-content" style="font-size: 1.5rem;">Loading...</div>
+                    <button class="btn-outline" style="margin-top: 2rem;" onclick="loadMonthlyReport()">Refresh
+                        Sync</button>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 3rem; padding: 2rem; border: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h3>Item Performance Analytics</h3>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <label for="perfo-date" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">SELECT DATE:</label>
+                        <input type="date" id="perfo-date" style="margin-bottom: 0; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;" onchange="loadItemPerformance()">
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ITEM NAME</th>
+                            <th>ORDERS COUNT</th>
+                            <th>REVENUE GENERATED</th>
+                            <th>COST PRICE</th>
+                            <th>PROFIT GENERATED</th>
+                        </tr>
+                    </thead>
+                    <tbody id="performance-table"></tbody>
+                </table>
+            </div>
+
+            <!-- Detailed Order Logs -->
+            <div class="card" style="margin-top: 3rem; padding: 2rem; border: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h3>Detailed Order Logs</h3>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <label for="logs-date" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">FILTER BY DATE:</label>
+                        <input type="date" id="logs-date" style="margin-bottom: 0; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;" onchange="loadOrderLogs()">
+                    </div>
+                </div>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ORDER ID</th>
+                                <th>CUSTOMER</th>
+                                <th>ITEMS ORDERED</th>
+                                <th>AMOUNT</th>
+                                <th>DATE & TIME</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customer Analysis -->
+            <div class="card" style="margin-top: 3rem; padding: 2rem; border: none;">
+                <h3 style="margin-bottom: 2rem;">Customer behavior (Last 3 Months)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>CUSTOMER NAME</th>
+                            <th>USERNAME</th>
+                            <th>TOTAL ORDERS</th>
+                            <th>TOTAL SPENT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="analysis-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Feedback -->
+        <div id="feedback-pane" class="pane" style="display: none;">
+            <h2 style="margin-bottom: 1rem;">Customer Feedback</h2>
+            <div class="card" style="padding: 1rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ORDER</th>
+                            <th>CUSTOMER</th>
+                            <th>RATING</th>
+                            <th>REVIEW</th>
+                            <th>DATE</th>
+                        </tr>
+                    </thead>
+                    <tbody id="feedback-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Menu Modal -->
+    <div class="modal-overlay" id="menu-modal">
+        <div class="modal-body fade-in">
+            <h2 id="modal-title" style="margin-bottom: 2rem;">Item Configuration</h2>
+            <form id="menu-form">
+                <input type="hidden" id="item-id">
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">PRODUCT LABEL</label>
+                <input type="text" id="item-name" placeholder="Original Pizza" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()" required>
+
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">CATEGORY TAG</label>
+                <input type="text" id="item-category" placeholder="Pizza" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()" required>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div>
+                        <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">PRICE</label>
+                        <input type="number" id="item-price" step="0.01" required>
+                    </div>
+                    <div>
+                        <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">UNIT COST</label>
+                        <input type="number" id="item-cost" step="0.01" required>
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <input type="checkbox" id="item-available" style="width: auto; margin-bottom: 0;" checked>
+                    <label for="item-available" style="font-weight: 700; font-size: 0.85rem;">AVAILABLE IN
+                        MARKETPLACE</label>
+                </div>
+
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">BRIEF DESCRIPTION</label>
+                <input type="text" id="item-description" placeholder="Short text for customer view">
+
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">PRODUCT IMAGE (LOCAL UPLOAD)</label>
+                <div style="display: flex; gap: 1rem; align-items: start; margin-bottom: 1.5rem;">
+                    <div id="image-preview-container" style="width: 80px; height: 80px; border: 1px dashed #ddd; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #fafafa;">
+                        <img id="image-preview" src="" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                        <span id="preview-placeholder" style="font-size: 0.6rem; color: #aaa; text-align: center;">No Image</span>
+                    </div>
+                    <div style="flex: 1;">
+                        <input type="file" id="item-image-file" accept="image/*" style="margin-bottom: 0.5rem; font-size: 0.8rem;">
+                        <input type="hidden" id="item-image-url">
+                        <p style="font-size: 0.65rem; color: var(--text-muted); margin: 0;">Selected file will be uploaded on save.</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                    <button type="submit" class="btn-secondary">Save Config</button>
+                    <button type="button" class="btn-outline" onclick="closeMenuModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/admin.js"></script>
+</body>
+
+</html>

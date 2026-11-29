@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bill - Digicafe</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        .container {
+            max-width: 800px !important;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .bill-container {
+            background: white;
+            padding: 3rem;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+            color: #333;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .bill-header {
+            text-align: center;
+            border-bottom: 2px dashed #333;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .bill-header h1 {
+            margin: 0;
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+
+        .bill-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .bill-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+
+        .bill-table th {
+            text-align: left;
+            border-bottom: 1px solid #333;
+            padding: 0.5rem 0;
+        }
+
+        .bill-table td {
+            padding: 0.5rem 0;
+        }
+
+        .bill-total {
+            border-top: 2px dashed #333;
+            padding-top: 1rem;
+            text-align: right;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .bill-footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-style: italic;
+            font-size: 0.8rem;
+        }
+
+        .no-print {
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        @media print {
+            body {
+                background: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .bill-container {
+                box-shadow: none;
+                margin: 0;
+                width: 100%;
+                max-width: none;
+                padding: 1rem;
+            }
+            .container {
+                padding: 0;
+            }
+        }
+    </style>
+    <!-- PDF Generation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body style="background: #f1f5f9;">
+    <main class="container">
+        <div class="no-print">
+            <button class="btn-outline" style="background: white; border: 2px solid #333; color: #333;" onclick="window.location.href='dashboard.html'">Back to Menu</button>
+            <button id="download-btn" class="btn-primary" style="background: #333; border: none;" onclick="downloadBill()">Download Bill</button>
+        </div>
+
+        <div class="bill-container" id="bill-content">
+            <p style="text-align: center;">Loading your bill...</p>
+        </div>
+    </main>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script>
+        window.onload = async () => {
+            const user = AuthService.getUser();
+            if (!user) window.location.href = 'index.html';
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderId = urlParams.get('orderId');
+
+            if (!orderId) {
+                alert("Order ID not found.");
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            try {
+                const order = await apiFetch(`/orders/${orderId}`);
+                renderBill(order);
+            } catch (err) {
+                alert('Error loading bill: ' + err.message);
+                window.location.href = 'dashboard.html';
+            }
+        };
+
+        function renderBill(order) {
+            const container = document.getElementById('bill-content');
+            const date = formatLocalDate(order.created_at);
+            
+            container.innerHTML = `
+                <div class="bill-header">
+                    <h1>DIGICAFE</h1>
+                    <p>Digital Cafeteria System</p>
+                    <p>Receipt #${order.id}</p>
+                </div>
+                
+                <div class="bill-info">
+                    <div>
+                        <strong>Customer:</strong> ${order.customer_name || order.customer_username}<br>
+                        <strong>Date:</strong> ${date}<br>
+                        ${order.pickup_time ? `<strong>Pickup Time:</strong> ${order.pickup_time} ${getAbsolutePickupTime(order.pickup_time, order.created_at)}` : ''}
+                    </div>
+                    <div style="text-align: right;">
+                        ${order.status === 'cancelled' ? `
+                            <div style="color: #ef4444; font-weight: 900; letter-spacing: 1px; margin-bottom: 0.3rem;">ORDER CANCELLED</div>
+                            <strong>Refund Amount:</strong> ₹${(order.total_amount * 0.5).toFixed(2)}
+                        ` : `
+                            <strong>Payment:</strong> ${order.payment_method.toUpperCase()}
+                        `}
+                    </div>
+                </div>
+                
+                <table class="bill-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th style="text-align: right;">Price</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${order.items.map(item => `
+                            <tr>
+                                <td>${item.menu_item_name}</td>
+                                <td>${item.quantity}</td>
+                                <td style="text-align: right;">₹${item.price_at_order.toFixed(2)}</td>
+                                <td style="text-align: right;">₹${(item.price_at_order * item.quantity).toFixed(2)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                
+                <div class="bill-total">
+                    Grand Total: ₹${order.total_amount.toFixed(2)}
+                </div>
+
+                <div style="margin-top: 1.5rem; background: #fffbeb; border: 1px dashed #f59e0b; padding: 1rem; border-radius: 4px; font-family: 'Inter', sans-serif;">
+                    <p style="color: #b45309; font-size: 0.8rem; font-weight: 700; margin: 0 0 0.3rem 0;">⚠️ Important Note:</p>
+                    <p style="color: #92400e; font-size: 0.75rem; margin: 0;">If your order is cancelled due to late arrival, the paid amount will be cut, and the refund will be processed directly to your account.</p>
+                </div>
+                
+                <div class="bill-footer">
+                    <p>Thank you for dining with us!</p>
+                    <p>Visit again soon.</p>
+                </div>
+            `;
+        }
+        function getAbsolutePickupTime(pickupTime, startTime = null) {
+            const match = pickupTime.match(/(\d+)/);
+            if (!match) return "";
+            const minutes = parseInt(match[1]);
+            const date = startTime ? formatLocalDate(startTime, true) : new Date();
+            date.setMinutes(date.getMinutes() + minutes);
+            return `(Approx. ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
+        }
+        async function downloadBill() {
+            const btn = document.getElementById('download-btn');
+            const originalText = btn.textContent;
+            btn.textContent = 'Generating PDF...';
+            btn.disabled = true;
+
+            const element = document.getElementById('bill-content');
+            const orderId = new URLSearchParams(window.location.search).get('orderId') || 'order';
+
+            try {
+                const canvas = await html2canvas(element, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff'
+                });
+                
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                const imgProps = pdf.getImageProperties(imgData);
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save(`bill_${orderId}.pdf`);
+            } catch (err) {
+                console.error('PDF Generation Error:', err);
+                alert('Failed to generate PDF. Falling back to print...');
+                window.print();
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

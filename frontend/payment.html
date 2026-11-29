@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Digicafe</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        :root {
+            --primary: #1F2937;
+            --accent: #2563eb;
+            --bg-page: #f8fafc;
+            --header-dark: #1a202c;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            color: var(--primary);
+            min-height: 100vh;
+        }
+
+        /* Full Page Header */
+        .main-nav {
+            background: white;
+            padding: 1.25rem 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            width: 90%;
+        }
+
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #111;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .back-btn {
+            color: #4A5568;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Page Content */
+        .page-content {
+            margin-top: 3rem;
+            margin-bottom: 5rem;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Banner from Image 2 */
+        .payment-banner {
+            background: var(--header-dark);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .banner-info .label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        .banner-info .amount {
+            font-size: 1.75rem;
+            font-weight: 900;
+        }
+
+        /* Main Content Box */
+        .main-box {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #111;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .card-subtitle {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* Methods List */
+        .method-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem;
+            border: 1px solid #edf2f7;
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .method-item:hover {
+            border-color: var(--accent);
+            background: #faf5ff;
+            transform: translateY(-2px);
+        }
+
+        .method-info {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .method-icon {
+            width: 44px;
+            height: 44px;
+            background: #f7fafc;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .method-text .name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1a202c;
+        }
+
+        .method-text .desc {
+            font-size: 0.8rem;
+            color: #718096;
+            margin-top: 0.2rem;
+        }
+
+        /* Inline QR Section */
+        .qr-section {
+            display: none;
+            text-align: center;
+            padding-top: 1rem;
+        }
+
+        .qr-frame {
+            padding: 1.5rem;
+            background: white;
+            border: 1px solid #edf2f7;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 2rem 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .qr-frame img {
+            width: 200px;
+            height: 200px;
+            display: block;
+        }
+
+        .qr-details {
+            margin-bottom: 2rem;
+        }
+
+        .qr-price {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: #111;
+        }
+
+        .qr-upi {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-top: 0.5rem;
+        }
+
+        /* Buttons */
+        .pay-btn {
+            width: 100%;
+            padding: 1.25rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+            transition: all 0.2s;
+        }
+
+        .pay-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+        }
+
+        .secondary-btn {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #718096;
+            text-decoration: underline;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="main-nav">
+        <div class="container nav-inner">
+            <div class="logo">DIGI<span>CAFE</span></div>
+            <a href="dashboard.html" class="back-btn">
+                <span>✕</span> Close
+            </a>
+        </div>
+    </nav>
+
+    <main class="container page-content">
+        <!-- Banner (Style from Image 2) -->
+        <div class="payment-banner">
+            <div class="banner-info">
+                <span class="label">DEMO PAYMENT</span>
+                <div class="amount" id="total-amount">₹0.00</div>
+            </div>
+            <div style="font-size: 1.75rem;">🛡️</div>
+        </div>
+
+        <!-- Main Interaction Box -->
+        <div class="main-box">
+            
+            <!-- Razorpay View -->
+            <div id="view-razorpay">
+                <div class="card-title">Secure Checkout</div>
+                <div class="card-subtitle">Pay comfortably Online</div>
+
+                <div style="text-align: center; margin: 2rem 0;">
+                    <button class="pay-btn" id="razorpay-btn" onclick="startRazorpayPayment()">
+                        Pay Online
+                    </button>
+                    <p style="font-size: 0.8rem; color: #718096; margin-top: 1rem;">
+                        UPI, Cards, Wallets, Net Banking
+                    </p>
+                </div>
+
+                <div class="method-item" onclick="confirmCash()" style="border-style: dashed; opacity: 0.8;">
+                    <div class="method-info">
+                        <div class="method-icon">💵</div>
+                        <div class="method-text">
+                            <div class="name">Cash on Table</div>
+                            <div class="desc">Pay manually (fallback)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 3: Inline QR Display -->
+            <div id="view-qr" class="qr-section">
+                <h2 style="font-weight: 800; margin: 0;">Scan & Pay</h2>
+                <p style="color: #718096; font-size: 0.9rem; margin-top: 0.4rem;">Complete your transaction below</p>
+
+                <div class="qr-frame">
+                    <img id="qr-img" src="" alt="QR">
+                </div>
+
+                <div class="qr-details">
+                    <div class="qr-price" id="qr-amount-text">₹0.00</div>
+                    <div class="qr-upi">UPI ID: <span style="color: var(--accent); font-weight: 700;">amarbalagar5-2@okicici</span></div>
+                </div>
+
+                <button class="pay-btn" onclick="submitOrder('online')">I Have Paid</button>
+                <span class="secondary-btn" onclick="goBackToOnline()">Change Method</span>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Success View -->
+    <div id="view-success" style="display: none; position: fixed; inset: 0; background: white; z-index: 2000; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+        <div style="background: #10b981; color: white; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 2rem;">
+            <svg viewBox="0 0 24 24" style="width: 44px; height: 44px; fill: white;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        </div>
+        <h1 style="font-weight: 900; font-size: 2rem; color: #10b981; margin: 0 0 1rem 0;">Payment Successful!</h1>
+        <p style="color: #718096; font-size: 1.1rem; max-width: 300px;">Your order has been placed. Redirecting to your bill...</p>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script>
+        let orderTotal = 0;
+        let checkoutCart = [];
+
+        window.onload = () => {
+            const user = AuthService.getUser();
+            if (!user) { window.location.href = 'index.html'; return; }
+
+            const cartData = sessionStorage.getItem('checkoutCart');
+            if (!cartData) { window.location.href = 'dashboard.html'; return; }
+
+            try {
+                checkoutCart = JSON.parse(cartData);
+                orderTotal = checkoutCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                const priceStr = `₹${orderTotal.toFixed(2)}`;
+                document.getElementById('total-amount').textContent = priceStr;
+                document.getElementById('qr-amount-text').textContent = priceStr;
+                
+                // Show pickup timing if selected
+                const pickupTime = sessionStorage.getItem('checkoutPickupTime');
+                const deadline = sessionStorage.getItem('checkoutPickupDeadline');
+                if (pickupTime && pickupTime !== 'null') {
+                    const banner = document.querySelector('.payment-banner');
+                    const timingInfo = document.createElement('div');
+                    timingInfo.style.cssText = 'margin-top: 1rem; padding: 0.8rem; background: rgba(255,255,255,0.1); border-radius: 12px; font-size: 0.85rem; display: flex; align-items: center; justify-content: space-between; width: 100%; border: 1px dashed rgba(255,255,255,0.3);';
+                    
+                    const countdownHtml = deadline ? `<span style="font-weight: 800;" data-deadline="${deadline}">...</span>` : '';
+                    
+                    timingInfo.innerHTML = `<span>🕒 Pickup: <strong>${pickupTime}</strong></span> ${countdownHtml}`;
+                    banner.parentElement.insertBefore(timingInfo, banner.nextSibling);
+
+                    // Simple internal timer for this page
+                    if (deadline) {
+                        const timer = setInterval(() => {
+                            const val = document.querySelector('[data-deadline]');
+                            if (!val) { clearInterval(timer); return; }
+                            const now = new Date().getTime();
+                            const diff = deadline - now;
+                            if (diff <= 0) { val.textContent = "READY!"; val.style.color = "#10b981"; clearInterval(timer); return; }
+                            const mins = Math.floor(diff / 60000);
+                            const secs = Math.floor((diff % 60000) / 1000);
+                            val.textContent = `${mins}m ${secs}s`;
+                        }, 1000);
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+                window.location.href = 'dashboard.html';
+            }
+        };
+
+        async function startRazorpayPayment() {
+            try {
+                const user = AuthService.getUser();
+                console.log('Fetching Razorpay Order ID for amount:', orderTotal);
+                // 1. Create Razorpay order on backend
+                const rzOrder = await apiFetch(`/orders/razorpay/create-order?amount=${orderTotal}`, { method: 'POST' });
+                console.log('Razorpay Order Created:', rzOrder);
+                
+                const options = {
+                    "key": rzOrder.key_id, // Dynamic Key from backend response
+                    "amount": rzOrder.amount,
+                    "currency": rzOrder.currency,
+                    "name": "Digicafe",
+                    "description": "Food Order Payment",
+                    "order_id": rzOrder.id,
+                    "handler": async function (response) {
+                        // 2. Verify payment on backend
+                        try {
+                            const verify = await apiFetch('/orders/razorpay/verify-payment', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_signature: response.razorpay_signature
+                                })
+                            });
+                            
+                            if (verify.status === 'success') {
+                                submitOrder('razorpay', {
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_signature: response.razorpay_signature
+                                });
+                            }
+                        } catch (err) { alert("Verification Failed: " + err.message); }
+                    },
+                    "prefill": {
+                        "name": user.full_name || user.username || "Customer",
+                        "email": user.email || ""
+                    },
+                    "theme": { "color": "#2563eb" }
+                };
+                
+                console.log('Opening Razorpay Modal with options:', options);
+                const rzp1 = new Razorpay(options);
+                rzp1.open();
+                
+            } catch (err) { alert(err.message); }
+        }
+
+        function confirmCash() {
+            if (confirm("Confirm order with Cash on Table?")) {
+                submitOrder('cash');
+            }
+        }
+
+        async function submitOrder(method, razorData = {}) {
+            try {
+                const pickupTime = sessionStorage.getItem('checkoutPickupTime');
+                const orderData = {
+                    items: checkoutCart.map(i => ({ menu_item_id: i.id, quantity: i.quantity })),
+                    payment_method: method,
+                    pickup_time: (pickupTime && pickupTime !== "null") ? pickupTime : null,
+                    ...razorData
+                };
+                
+                const created = await apiFetch('/orders/', { method: 'POST', body: JSON.stringify(orderData) });
+                
+                // Save pickup timer to localStorage for the dashboard floating timer
+                const deadline = sessionStorage.getItem('checkoutPickupDeadline');
+                if (pickupTime && pickupTime !== "null" && deadline && created && created.id) {
+                    const user = AuthService.getUser();
+                    localStorage.setItem('activePickupTimer', JSON.stringify({
+                        orderId: created.id,
+                        deadline: parseInt(deadline),
+                        pickupTime: pickupTime,
+                        username: user ? user.username : null
+                    }));
+                }
+
+                // Always store the active order ID so dashboard can poll for status
+                // changes (e.g. "Order Ready" notification) even without a pickup timer
+                if (created && created.id) {
+                    const user = AuthService.getUser();
+                    localStorage.setItem('lastActiveOrderId', JSON.stringify({
+                        orderId: created.id,
+                        username: user ? user.username : null
+                    }));
+                }
+
+                sessionStorage.removeItem('checkoutCart');
+                sessionStorage.removeItem('checkoutPickupTime');
+                sessionStorage.removeItem('checkoutPickupDeadline');
+
+                document.getElementById('view-success').style.display = 'flex';
+                
+                setTimeout(() => {
+                    if (created && created.id) {
+                        window.location.href = `bill.html?orderId=${created.id}`;
+                    } else {
+                        window.location.href = 'dashboard.html';
+                    }
+                }, 2000);
+            } catch (err) { 
+                alert(err.message); 
+            }
+        }
+    </script>
+</body>
+
+</html>

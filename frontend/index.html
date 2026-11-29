@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digicafe - Digital Cafeteria</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="container nav-container">
+            <div class="logo">DIGI<span>CAFE</span></div>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn-outline" style="padding: 0.5rem 1.5rem;" onclick="scrollToAuth('customer')">Order
+                    Now</button>
+                <button class="btn-primary" style="padding: 0.5rem 1.5rem;" onclick="scrollToAuth('admin')">Staff
+                    Login</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container fade-in">
+                <h1>Delicious Meals, Delivered Fast.</h1>
+                <p>Digital ordering for educational institutions and small organizations. Accurate, fast, and
+                    transparent.</p>
+                <div style="display: flex; justify-content: center; gap: 1.5rem;">
+                    <button class="btn-secondary" onclick="scrollToAuth('customer')">Start Your Order</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="auth-section" class="auth-section">
+            <div class="container auth-container">
+
+
+                <!-- Customer Login -->
+                <div id="customer-content" class="auth-content active">
+                    <div class="auth-card">
+                        <h2 style="margin-bottom: 0.5rem;">Customer Login</h2>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">Sign in to order your favorite food
+                            online.</p>
+
+                        <form id="customer-login-form">
+                            <label
+                                style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">USERNAME</label>
+                            <input type="text" id="cust-username" required>
+                            <label
+                                style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">PASSWORD</label>
+                            <input type="password" id="cust-password" required>
+                            <button type="submit" class="btn-secondary" style="width: 100%;">Sign In</button>
+                        </form>
+
+                        <div class="auth-footer">
+                            <span>Don't have an account?</span>
+                            <a href="register.html">Sign Up</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Login -->
+                <div id="admin-content" class="auth-content">
+                    <div class="auth-card" style="background: #fdfdfd;">
+                        <h2 style="margin-bottom: 0.5rem;">Management</h2>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">Staff and Administrator access only.
+                        </p>
+
+                        <form id="admin-login-form">
+                            <label
+                                style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">ADMIN
+                                ID</label>
+                            <input type="text" id="admin-username" required>
+                            <label
+                                style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">ACCESS
+                                KEY</label>
+                            <input type="password" id="admin-password" required>
+                            <button type="submit" class="btn-primary" style="width: 100%;">Admin Login</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="status-message" class="status-msg"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="assets/js/api.js"></script>
+    <script>
+        const statusMsg = document.getElementById('status-message');
+
+        function showStatus(text, isError = false) {
+            statusMsg.textContent = text;
+            statusMsg.style.color = isError ? 'var(--dominos-red)' : 'var(--success)';
+            setTimeout(() => { if (!statusMsg.dataset.sticky) statusMsg.textContent = ''; }, 3000);
+        }
+
+        function switchTab(type) {
+            const contents = document.querySelectorAll('.auth-content');
+            contents.forEach(c => c.classList.remove('active'));
+
+            if (type === 'customer') {
+                document.getElementById('customer-content').classList.add('active');
+            } else {
+                document.getElementById('admin-content').classList.add('active');
+            }
+        }
+
+        function scrollToAuth(type) {
+            switchTab(type);
+            document.getElementById('auth-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Customer Login logic
+        document.getElementById('customer-login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('cust-username').value;
+            const password = document.getElementById('cust-password').value;
+            try {
+                const result = await AuthService.login(username, password);
+                showStatus('Access Granted. Loading Dashboard...');
+                statusMsg.dataset.sticky = "true";
+                setTimeout(() => window.location.href = 'dashboard.html', 2000);
+            } catch (err) {
+                showStatus(err.message, true);
+            }
+        };
+
+        // Admin Login logic
+        document.getElementById('admin-login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+            try {
+                const result = await AuthService.login(username, password);
+                const user = AuthService.getUser();
+                if (user.role !== 'admin') {
+                    AuthService.logout();
+                    throw new Error('Unauthorized for management portal.');
+                }
+                showStatus('Staff Identity Verified. Entering Portal...');
+                statusMsg.dataset.sticky = "true";
+                setTimeout(() => window.location.href = 'admin.html', 2000);
+            } catch (err) {
+                showStatus(err.message, true);
+            }
+        };
+
+        window.onload = () => {
+            const user = AuthService.getUser();
+            if (user) {
+                window.location.href = user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+                return;
+            }
+
+            // Check for tab parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab');
+            if (tab === 'customer' || tab === 'admin') {
+                switchTab(tab);
+            }
+        };
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login - Digicafe</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="container nav-container">
+            <a href="index.html" style="text-decoration: none;"><div class="logo">DIGI<span>CAFE</span></div></a>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn-outline" style="padding: 0.5rem 1.5rem;" onclick="window.location.href='admin-login.html'">Staff Login</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="container" style="padding: 4rem 0;">
+            <div style="max-width: 450px; margin: 0 auto;">
+                <div class="card" style="padding: 2.5rem;">
+                    <h2 style="margin-bottom: 0.5rem;">Customer Login</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Sign in to order your favorite food online.</p>
+
+                    <form id="customer-login-form">
+                        <label style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">USERNAME</label>
+                        <input type="text" id="cust-username" required>
+                        <label style="display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem;">PASSWORD</label>
+                        <input type="password" id="cust-password" required>
+                        <button type="submit" class="btn-secondary" style="width: 100%;">Sign In</button>
+                    </form>
+
+                    <div style="margin-top: 2rem; text-align: center; font-size: 0.9rem;">
+                        <span>Don't have an account?</span>
+                        <a href="register.html" style="color: var(--dominos-blue); font-weight: 700;">Sign Up</a>
+                    </div>
+                </div>
+
+                <div id="status-message" style="margin-top: 2rem; text-align: center; font-weight: 700; min-height: 1.5rem;"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        window.onload = () => {
+            window.location.href = 'index.html?tab=customer';
+        };
+    </script>
+</body>
+
+</html>
